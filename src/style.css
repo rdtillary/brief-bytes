@@ -149,3 +149,11 @@ body,.dock,.page .bar{transition:background .25s}
 .tile{color:var(--ink)}.acts .scene{opacity:.13}.hero{border-bottom-color:var(--main)}.acts .act{font-weight:650}
 .opt[aria-checked=true]{background:linear-gradient(var(--acc),var(--acc)) 58px 50%/calc(100% - 100px) 34px no-repeat}
 .stage{position:relative;z-index:1}
+/* install button */
+.getapp{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:7px;height:48px;padding:0 16px 0 12px;border-radius:24px;background:var(--main);color:#fff;font-weight:650;font-size:15px}
+.getapp .i{color:var(--acc)}.getapp span{padding-top:3px}.getapp:active{transform:scale(.95)}
+body:has(.pick) .getapp{display:none}
+@media(max-width:899px){body:has(.deck) .getapp{width:56px;height:56px;padding:0;flex-direction:column;justify-content:center;gap:0;border-radius:18px;font-size:11.500px;line-height:1}body:has(.deck) .getapp span{padding:0}body:has(.deck) .getapp .i{width:21px;height:21px}.acts{gap:26px;padding-right:58px}}
+@media(max-width:350px){.acts{gap:16px}}
+@media(max-width:899px){.login .fine{padding-right:142px;min-height:58px}}
+.howto h2{padding-right:50px}.howto ol{counter-reset:n;margin-top:16px}.howto li{counter-increment:n;display:flex;gap:14px;align-items:center;min-height:52px;font-size:18px;font-weight:600}.howto li:before{content:counter(n);width:34px;height:34px;border-radius:50%;background:var(--acc);display:grid;place-items:center;padding-top:3px;flex:none}

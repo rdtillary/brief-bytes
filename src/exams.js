@@ -204,7 +204,7 @@ const G = [
   [/Sri Lanka/, "Sri Lanka", "Separated from India by the Palk Strait. Legislative capital: Sri Jayawardenepura Kotte."],
   [/\bEgypt/, "Egypt", "Capital: Cairo. The Suez Canal joins the Mediterranean and Red Seas."],
   [/\bUPI\b/, "UPI", "Launched 2016. Run by the National Payments Corporation of India."],
-  [/core sector/i, "Eight core industries", "Coal, crude oil, natural gas, refinery products, fertilisers, steel, cement, electricity."],
+  [/core sector/i, "Index of Core Industries", "Tracks output in key sectors such as coal, crude oil, natural gas, refinery products, fertilisers, steel, cement and electricity."],
   [/Olympic/i, "Olympics", "The IOC was founded in 1894. Headquarters: Lausanne, Switzerland."],
   [/\bMEA\b|summon\w* .{0,40}(diplomat|envoy|ambassador|high commissioner)/i, "Diplomatic protest", "A government summons a foreign envoy to lodge a formal complaint. Envoys are protected by the Vienna Convention, 1961."],
   [/India\S* .{0,60}\bexport(s|ers)?\b/i, "India's trade data", "Released every month by the commerce ministry. Export policy is run by the DGFT."],

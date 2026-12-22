@@ -7,6 +7,7 @@ import { EXAMS, TOPICS, examById, examView, noteDown, facts, rank, ago, nextUpda
 import { Logo, Icon, Sheet, DotTitle } from "./ui.jsx";
 import { Scene, Mark, Marks } from "./art.jsx";
 import Admin from "./admin.jsx";
+import Install from "./install.jsx";
 
 function App() {
   const [user, setUser] = useState(() => store.get("user"));
@@ -282,4 +283,4 @@ function ExamPage({ exam, dates, onBack, onChange }) {
   );
 }
 
-createRoot(document.getElementById("root")).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById("root")).render(<StrictMode><App /><Install /></StrictMode>);

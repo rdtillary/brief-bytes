@@ -1,1 +1,51 @@
-{"name":"Brief Bytes","short_name":"Brief Bytes","start_url":"/","display":"standalone","background_color":"#F4F5F3","theme_color":"#F4F5F3","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"/logo.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+ "id": "/",
+ "name": "Brief Bytes: current affairs",
+ "short_name": "Brief Bytes",
+ "description": "Current affairs in short, marked for your exam.",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "lang": "en-IN",
+ "categories": [
+  "education",
+  "news"
+ ],
+ "background_color": "#F4F5F3",
+ "theme_color": "#F4F5F3",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "/shot-1.png",
+   "sizes": "585x1080",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "News card with exam view"
+  },
+  {
+   "src": "/shot-2.png",
+   "sizes": "585x1080",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Pick your exam"
+  }
+ ]
+}
