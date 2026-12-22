@@ -3,7 +3,10 @@ import { Sheet } from "./ui.jsx";
 
 let saved = null; const subs = new Set();
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); saved = e; subs.forEach((f) => f()); });
-if ("serviceWorker" in navigator && import.meta.env.PROD) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+if ("serviceWorker" in navigator && import.meta.env.PROD) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready).then(async () => {
+  // Keep the files this first visit already loaded, so the app opens offline straight away.
+  const c = await caches.open("bb-1"); for (const r of performance.getEntriesByType("resource")) if (r.name.startsWith(location.origin + "/assets/") && !(await c.match(r.name))) await c.add(r.name);
+}).catch(() => {}));
 
 const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 const inApp = /Instagram|FBAN|FBAV|Line\/|Snapchat/.test(ua);
