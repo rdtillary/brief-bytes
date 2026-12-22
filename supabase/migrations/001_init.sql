@@ -236,11 +236,11 @@ select cron.schedule('brief-bytes-tidy','45 20 * * *',$$
 
 insert into public.feeds(name,url,default_topic,min_score) values
 ('The Hindu: National','https://www.thehindu.com/news/national/feeder/default.rss',null,3),
-('The Hindu: World','https://www.thehindu.com/news/international/feeder/default.rss','world',2),
+('The Hindu: World','https://www.thehindu.com/news/international/feeder/default.rss','world',3),
 ('The Hindu: Economy','https://www.thehindu.com/business/Economy/feeder/default.rss','economy',1),
 ('The Hindu: Science','https://www.thehindu.com/sci-tech/science/feeder/default.rss','science',1),
 ('The Hindu: Environment','https://www.thehindu.com/sci-tech/energy-and-environment/feeder/default.rss','environment',1),
-('The Hindu: Sport','https://www.thehindu.com/sport/feeder/default.rss','sports',2),
+('The Hindu: Sport','https://www.thehindu.com/sport/feeder/default.rss','sports',4),
 ('Mint: Economy','https://www.livemint.com/rss/economy','economy',1),
 ('Mint: Politics','https://www.livemint.com/rss/politics',null,2),
 ('Hindustan Times: India','https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml',null,3),

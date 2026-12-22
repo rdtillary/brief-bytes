@@ -14,8 +14,8 @@ const TOPICS: Record<string, RegExp[]> = {
   culture: [/\b(padma|bharat ratna|unesco heritage|heritage|archaeolog\w+|asi|sahitya akademi|jnanpith|geographical indication|gi tag|classical language|excavat\w+|booker|oscars?|gallantry|award\w*)\b/gi, /\b(festival|temple|museum|monuments?|manuscripts?|ancient|dance|literature|inscription|century|honou?red|folk|tradition\w*)\b/gi],
   sports: [/\b(olympics?|asian games|commonwealth games|world championships?|world cup|grand slam|davis cup|chess|fide|bwf|bcci|khel ratna|arjuna award|grandmaster|paralympic\w*|national games|thomas cup|wtc)\b/gi, /\b(gold medal|silver medal|bronze|medals?|champion\w*|title|final|record|wins?|won|hockey|badminton|wrestl\w+|boxing|athletics|shooting)\b/gi],
 };
-const JUNK = /\b(horoscope|box office|trailer|bigg boss|ott|recipe|watch:|live updates?|live score|live:|photos?:|quiz|web series|actress|actor|bollywood|tollywood|kollywood|rape[ds]?|raped|murder\w*|suicide|stabbed|molest\w*|dowry|playing xi|dream11|transfer news|ipl auction|gold (rate|price) today|petrol.*price today|stocks? to (buy|watch)|share price|sensex|nifty|lottery|weather today|viral|astrolog\w*|wordle|crossword|admit card|answer key|check steps|cutoff|premier league|la liga|serie a|captain|t20i?|odi|innings|wickets?|gang|arrested|held for|dies? after|killed in (road|car|bus)|accident|morning briefing|top news|newsletter|podcast|opinion|editorial|letters to)\b/i;
-const LOCAL = /\b(stages? protest|dharna|mla|collector|corporation commissioner|tahsildar|rowdy|police station|civic body|traffic|bandh|slams?|hits out|lashes|mocks?|taunts?|jibe|dig at)\b/i;
+const JUNK = /\b(horoscope|box office|trailer|bigg boss|ott|recipe|watch:|live updates?|live score|live:|photos?:|quiz|web series|actress|actor|bollywood|tollywood|kollywood|rape[ds]?|raped|murder\w*|suicide|stabbed|molest\w*|dowry|playing xi|dream11|transfer news|ipl auction|gold (rate|price) today|petrol.*price today|stocks? to (buy|watch)|share price|sensex|nifty|lottery|weather today|viral|astrolog\w*|wordle|crossword|admit card|answer key|check steps|cutoff|premier league|la liga|serie a|captain|t20i?s?|odis?|ipl|isl|innings|vijay hazare|ranji|test win|sacks?|unbeaten|man(chester)? united|coffee-table|column|snapshots|highlights|in review|full interview|mark carney|bout|clean sweep|spinners?|u-19|knight riders|wasim akram|wickets?|gang|arrested|held for|dies? after|killed in (road|car|bus)|accident|morning briefing|top news|newsletter|podcast|opinion|editorial|letters to)\b/i;
+const LOCAL = /\b(stages? protest|dharna|mla|collector|corporation commissioner|tahsildar|rowdy|police station|civic body|traffic|bandh|slams?|hits out|lashes|mocks?|taunts?|jibe|dig at|accuses?|alleges?|lash out|fraud|seize[sd]?|busts?|shooting)\b/i;
 
 const ENT: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”", ndash: "–", mdash: "–", hellip: "…" };
 const decode = (s: string) => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&(\w+);/g, (m, n) => ENT[n] ?? m);
@@ -49,7 +49,7 @@ function classify(title: string, summary: string, def: string | null) {
 }
 const STOP = new Set("the a an of in to for and on at with by from as is are be its it after over amid says will new india indian india's".split(" "));
 const words = (t: string) => new Set(t.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)));
-const same = (a: Set<string>, b: Set<string>) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n >= 3 && n / Math.min(a.size, b.size) >= 0.6; };
+const same = (a: Set<string>, b: Set<string>) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n >= 3 && n / Math.min(a.size, b.size) >= 0.45; };
 
 Deno.serve(async (req) => {
   const ok = await (await db("rpc/ingest_allowed", { method: "POST", body: JSON.stringify({ p_secret: req.headers.get("x-ingest-secret") || "" }) })).json();
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
       const r = await fetch(f.url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; BriefBytes/1.0; RSS reader)" }, signal: AbortSignal.timeout(20000) });
       const items = (await r.text()).match(/<item[ >][\s\S]*?<\/item>/gi) || [];
       for (const x of items.slice(0, 60)) {
-        const title = text(tag(x, "title")), summary = shorten(text(tag(x, "description")));
+        const title = text(tag(x, "title")).replace(/\s*[|:]\s*(Explained|Report|Data)$/i, ""), summary = shorten(text(tag(x, "description")));
         const url = decode(tag(x, "link")).split("#")[0].trim(), t = Date.parse(tag(x, "pubDate"));
         if (!/^https:\/\//.test(url) || title.length < 25 || summary.length < 70 || isNaN(t) || t < Date.now() - 2 * 864e5) continue;
         if (JUNK.test(title) || LOCAL.test(title) || /[\u0900-\u097F]/.test(title)) continue;
