@@ -55,7 +55,7 @@ function Pick({ user, onDone, onBack }) {
       <div className="opts" role="radiogroup" aria-label="Exam">
         {EXAMS.map((e) => (
           <button key={e.id} role="radio" aria-checked={sel === e.id} className="opt" onClick={() => setSel(e.id)}>
-            <span className="tile" style={{ background: e.main, color: e.bg }}><Mark id={e.id} /></span><span>{e.full}</span><i className="pip" />
+            <span className="tile" style={{ background: e.pen }}><Mark id={e.id} /></span><span>{e.full}</span><i className="pip" />
           </button>
         ))}
       </div>
@@ -133,7 +133,7 @@ function Card({ card, exam, pos, onSwipe, onOpen, fly }) {
   } : {};
   const v = examView(exam, card.topic);
   return (
-    <article ref={el} className={"card p" + pos} aria-hidden={!top} {...h}>
+    <article ref={el} className={"card p" + pos + " c-" + card.topic} aria-hidden={!top} {...h}>
       <Photo card={card} eager exam={exam} />
       <div className="stamp save"><i /><span>Save</span></div><div className="stamp del"><i /><span>Delete</span></div>
       <div className="news">
@@ -154,13 +154,13 @@ function Detail({ card, exam, dates, onClose, children }) {
   useEffect(() => { if (card.atExam) sec.current.parentNode.scrollTop = sec.current.offsetTop; }, []);
   return (
     <Sheet onClose={onClose} label={card.title}>
-      <Photo card={card} eager exam={exam} />
+      <div className={"c-" + card.topic}><Photo card={card} eager exam={exam} />
       <div className="pad">
         <p className="meta"><Tag t={card.topic} /><span>{card.source}, {ago(card.published_at)}</span></p>
         <h2>{keep(card.title)}</h2><Words card={card} n={4} />
         <a className="link" href={card.url} target="_blank" rel="noopener noreferrer">Read the full story at {card.source}<Icon n="out" /></a>
-      </div>
-      <section className="exam-sec" ref={sec}><h3>{exam.name} view</h3><ExamPanel card={card} exam={exam} dates={dates} /></section>
+      </div></div>
+      <section className={"exam-sec c-" + card.topic} ref={sec}><h3>{exam.name} view</h3><ExamPanel card={card} exam={exam} dates={dates} /></section>
       {children}
     </Sheet>
   );
@@ -224,7 +224,7 @@ function Deck({ user, view, setView, onLeave }) {
           {cards?.length === 0 && !err && <div className="empty"><Marks id={exam.id} n={3} /><h2>You are up to date</h2><p>{done > 0 ? `You went through ${done} card${done > 1 ? "s" : ""}. ` : ""}New cards arrive at {nextUpdate()}.</p><button className="btn" onClick={() => setView("saved")}>Revise saved cards</button></div>}
           {cards?.slice(0, 3).map((c, i) => <Card key={c.id} card={c} exam={exam} pos={i} onSwipe={onSwipe} onOpen={setOpen} fly={i === 0 ? fly : null} />).reverse()}
         </div>
-        {cards?.[0] && <aside className="side"><h3>{exam.name} view</h3><ExamPanel card={cards[0]} exam={exam} dates={dates} /></aside>}
+        {cards?.[0] && <aside className={"side c-" + cards[0].topic}><h3>{exam.name} view</h3><ExamPanel card={cards[0]} exam={exam} dates={dates} /></aside>}
       </div>
       <footer className="acts"><Scene id={exam.id} />
         <button className="act del" onClick={() => go(-1)} disabled={!cards?.length}><span className="big"><Icon n="x" /></span>Delete</button>

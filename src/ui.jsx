@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { EXAMS } from "./exams.js";
 const P = {
   x: "M6 6l12 12M18 6L6 18", back: "M15 5l-7 7 7 7", up: "M6 15l6-6 6 6", out: "M8 16L17 7M9 7h8v8",
   undo: "M4 9h10a5 5 0 0 1 0 10H8M4 9l4-4M4 9l4 4", saved: "M7 4h10a1 1 0 0 1 1 1v15l-6-4.5L6 20V5a1 1 0 0 1 1-1z",
@@ -13,11 +12,11 @@ export function Sheet({ onClose, label, children }) {
   return <dialog ref={r} className="sheet" aria-label={label} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => e.target === r.current && onClose()}><div className="sheet-in"><button className="ic close" onClick={onClose} aria-label="Close"><Icon n="x" /></button>{children}</div></dialog>;
 }
 
-// The name, answered on an OMR sheet: ten letters, one in each exam's colour.
+// The name, answered on an OMR sheet: then struck through with a highlighter.
 const L = { B: "1110100110011110100110011110", R: "1110100110011110110010101001", I: "111010010010010010111", E: "1111100010001110100010001111", F: "1111100010001110100010001000", Y: "1001100110010110001000100010", T: "111010010010010010010", S: "0111100010000110000100011110" };
 function dots(word) { const out = []; let x = 0, k = 0; for (const c of word) { const w = L[c].length / 7; [...L[c]].forEach((b, i) => b === "1" && out.push([x + (i % w), Math.floor(i / w), k])); k++; x += w + 1; } return { out, w: x - 1 }; }
 export function DotTitle() {
   const a = dots("BRIEF"), b = dots("BYTES"), W = Math.max(a.w, b.w) + 2, H = 19, on = new Map([...a.out.map(([x, y, k]) => [`${x + 1},${y + 1}`, k]), ...b.out.map(([x, y, k]) => [`${x + 1},${y + 10}`, k + 5])]);
   const c = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) c.push([x, y, on.get(`${x},${y}`)]);
-  return <svg className="dots" viewBox={`0 0 ${W * 10} ${H * 10}`} role="img" aria-label="Brief Bytes">{c.map(([x, y, f]) => <circle key={x + "," + y} cx={x * 10 + 5} cy={y * 10 + 5} r="3.7" className={f >= 0 ? "on" : ""} style={f >= 0 ? { "--c": EXAMS[f].main, animationDelay: `${x * 28 + y * 9}ms` } : null} />)}</svg>;
+  return <svg className="dots" viewBox={`0 0 ${W * 10} ${H * 10}`} role="img" aria-label="Brief Bytes"><path className="pen a" d={`M4 41L${W * 10 - 6} 33`} /><path className="pen b" d={`M4 137L${W * 10 - 6} 129`} />{c.map(([x, y, f]) => <circle key={x + "," + y} cx={x * 10 + 5} cy={y * 10 + 5} r="3.7" className={f >= 0 ? "on" : ""} style={f >= 0 ? { animationDelay: `${x * 28 + y * 9}ms` } : null} />)}</svg>;
 }

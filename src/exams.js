@@ -40,18 +40,10 @@ export const EXAMS = [
     tip: "For each saved card, be ready to speak for one minute without notes." },
 ];
 for (const e of EXAMS) Object.assign(e.w, e.wfix);
-// Each exam has its own colours: ground, main, accent. Topic colours are the same everywhere.
-const LOOK = {
-  upsc: ["#D5E8E8", "#0D5560", "#FFC02E"], psc: ["#E8E0F3", "#5B2C8A", "#FFB02E"], ssc: ["#DFE3F8", "#343C9C", "#FF8562"],
-  bank: ["#DFEFD3", "#1B6532", "#FFCB1F"], rrb: ["#FBE0C8", "#A53F08", "#FFD23F"], nda: ["#F2DADF", "#74152F", "#F0BA4B"],
-  cds: ["#E3E7CB", "#46521A", "#F3B52B"], afcat: ["#CFE8F8", "#075C96", "#FFAA33"], capf: ["#EFE2C6", "#67451A", "#FF9A4D"], ssb: ["#DBE2E8", "#22313E", "#FF8A4A"],
-};
-for (const e of EXAMS) [e.bg, e.main, e.acc] = LOOK[e.id];
-export function wear(exam) {
-  const s = document.documentElement.style, c = exam ? [exam.bg, exam.main, exam.acc] : ["#EEF1F4", "#16202C", "#FFC02E"];
-  ["--bg", "--main", "--acc"].forEach((k, i) => s.setProperty(k, c[i]));
-  document.querySelector("meta[name=theme-color]")?.setAttribute("content", c[0]);
-}
+// Ink on white paper. Each exam has a marker colour; each topic has its own too (see .c-* in style.css).
+const PEN = { upsc: "#9BDBFF", psc: "#D9BFFF", ssc: "#FFC58A", bank: "#8DF0B0", rrb: "#FFB3A6", nda: "#FFA9D0", cds: "#D3EE6B", afcat: "#8FE9F0", capf: "#F5D08A", ssb: "#FFE94A" };
+for (const e of EXAMS) e.pen = PEN[e.id];
+export const wear = (exam) => document.documentElement.style.setProperty("--acc", exam ? exam.pen : "#FFE94A");
 
 // Which stage of the exam a topic can turn up in.
 const STAGE = {
