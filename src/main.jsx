@@ -139,7 +139,7 @@ function Card({ card, exam, pos, onSwipe, onOpen, fly }) {
       <div className="news">
         <p className="meta"><Tag t={card.topic} /><span>{card.source}, {ago(card.published_at)}</span></p>
         <h2>{keep(card.title)}</h2>
-        <Words card={card} n={2} />
+        <Words card={card} n={3} />
       </div>
       <button className="strip" onClick={(e) => { if (top && !el.current.dataset.drag && d.current !== "gone") { e.stopPropagation(); onOpen({ ...card, atExam: true }); } }} tabIndex={top ? 0 : -1} aria-label={`${exam.name} view: ${v.label}. Open details`}>
         <span className="strip-top"><b>{exam.name} view</b><Marks id={exam.id} n={v.weight} /><span className="stages">{v.stages.map((x) => <span key={x}>{x}</span>)}</span><Icon n="up" /></span>

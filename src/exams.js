@@ -130,13 +130,13 @@ const G = [
   [/\bDNA\b/, "DNA", "The double-helix structure was described by Watson and Crick in 1953. DNA evidence is used to identify people."],
   [/Fields Medal/i, "Fields Medal", "Awarded every four years to mathematicians under 40. Often described as the Nobel Prize of mathematics."],
   [/leopard/i, "Leopard", "Listed as Vulnerable by the IUCN and protected under Schedule I of the Wild Life (Protection) Act, 1972."],
-  [/hunting|poaching/i, "Wild Life (Protection) Act", "Passed in 1972. It bans hunting of scheduled species and provides for sanctuaries and national parks."],
+  [/poach(ing|ers?)|hunting cases?|illegal hunting/i, "Wild Life (Protection) Act", "Passed in 1972. It bans hunting of scheduled species and provides for sanctuaries and national parks."],
   [/Desert National Park/i, "Desert National Park", "In Jaisalmer and Barmer districts, Rajasthan. The main home of the Great Indian Bustard."],
   [/Ladakh/, "Ladakh", "A Union Territory without a legislature since 31 October 2019. Its two original districts are Leh and Kargil."],
   [/supplementary|extra net spending|net spending/i, "Supplementary grants", "Extra spending beyond the Budget needs Parliament's approval under Article 115."],
   [/Union Budget|Budget 20\d\d/i, "Union Budget", "The Constitution calls it the Annual Financial Statement, under Article 112. It has been presented on 1 February since 2017."],
   [/petrol|diesel|\bOMCs?\b|crude/i, "Oil marketing companies", "The three state-owned ones are Indian Oil, Bharat Petroleum and Hindustan Petroleum. India imports most of its crude oil."],
-  [/foodgrain|crop loss|kharif|rabi/i, "Crop seasons", "Kharif is sown with the monsoon, around June. Rabi is sown from October. Zaid falls between the two in summer."],
+  [/foodgrain|crop loss|\bkharif\b|\brabi\b/i, "Crop seasons", "Kharif is sown with the monsoon, around June. Rabi is sown from October. Zaid falls between the two in summer."],
   [/temple funds|HR&CE/i, "Religious bodies and the state", "Article 26 lets religious groups manage their own affairs, subject to public order, morality and health."],
   [/tribal rights|Scheduled Tribes?|\btribal\b/i, "Tribal areas", "The Fifth Schedule covers Scheduled Areas in most states. The Sixth covers parts of Assam, Meghalaya, Tripura and Mizoram."],
   [/Encroach/i, "Right to property", "No longer a fundamental right since the 44th Amendment, 1978. It is now a constitutional right under Article 300A."],
@@ -154,7 +154,7 @@ const G = [
   [/peacekeep/i, "UN peacekeeping", "Began in 1948. India has long been among the largest contributors of troops."],
   [/Secretary[- ]General/i, "UN Secretary-General", "Appointed by the General Assembly on the Security Council's recommendation, for a five-year term."],
   [/migration|migrant/i, "Migration", "The International Organization for Migration became part of the UN system in 2016. Headquarters: Geneva."],
-  [/\bIED\b|ammunition|terror/i, "Anti-terror law", "The main law is the Unlawful Activities (Prevention) Act, 1967, usually called UAPA."],
+  [/\bIED\b|\bterror(ist|ism)?\b/i, "Anti-terror law", "The main law is the Unlawful Activities (Prevention) Act, 1967, usually called UAPA."],
   [/\bRBI\b|Reserve Bank of India/, "RBI", "Set up 1 April 1935, nationalised in 1949. Headquarters: Mumbai."],
   [/\bSEBI\b/, "SEBI", "Regulates securities markets. Statutory powers since 1992. Headquarters: Mumbai."],
   [/\bNABARD\b/, "NABARD", "Apex bank for farm and rural credit, set up 1982. Headquarters: Mumbai."],
@@ -214,8 +214,8 @@ const G = [
   [/\bUPI\b/, "UPI", "Launched 2016. Run by the National Payments Corporation of India."],
   [/core sector/i, "Eight core industries", "Coal, crude oil, natural gas, refinery products, fertilisers, steel, cement, electricity."],
   [/Olympic/i, "Olympics", "The IOC was founded in 1894. Headquarters: Lausanne, Switzerland."],
-  [/\bMEA\b|foreign ministry|summons/i, "Diplomatic protest", "A government summons a foreign envoy to lodge a formal complaint. Envoys are protected by the Vienna Convention, 1961."],
-  [/exports?|exporters/i, "India's trade data", "Released every month by the commerce ministry. Export policy is run by the DGFT."],
+  [/\bMEA\b|summon\w* .{0,40}(diplomat|envoy|ambassador|high commissioner)/i, "Diplomatic protest", "A government summons a foreign envoy to lodge a formal complaint. Envoys are protected by the Vienna Convention, 1961."],
+  [/India\S* .{0,60}\bexport(s|ers)?\b/i, "India's trade data", "Released every month by the commerce ministry. Export policy is run by the DGFT."],
   [/Crimea|Ukrain/, "Ukraine", "Capital: Kyiv. Russia annexed Crimea in 2014 and launched its full invasion in February 2022."],
   [/Israel|Gaza|Hamas/, "Israel and Gaza", "Gaza lies on the Mediterranean and borders Israel and Egypt. India supports a two-state solution."],
   [/Lebanon|Hezbollah|Beirut/, "Lebanon", "Capital: Beirut. Borders Israel and Syria. The UN force there is called UNIFIL."],
@@ -248,12 +248,14 @@ const QUICK = {
   culture: [["Classical dances", "The Sangeet Natak Akademi recognises eight, from Bharatanatyam to Sattriya."], ["Jnanpith Award", "First given in 1965 to G. Sankara Kurup, who wrote in Malayalam."], ["World Heritage", "UNESCO runs the list under a 1972 convention. Ajanta and Ellora were among India's first entries, in 1983."]],
   sports: [["Khel Ratna", "India's highest sporting honour, now named after hockey great Major Dhyan Chand."], ["National Sports Day", "29 August, the birthday of Major Dhyan Chand."], ["Dronacharya Award", "Given to outstanding coaches. It began in 1985."]],
 };
+// Indian institutions share names with foreign ones, so these stay off world stories.
+const HOME = new Set(["Supreme Court", "High Courts", "Governor", "Parliament", "Election Commission", "Union Budget", "Ordinance", "Appointing judges", "Adjournment motion", "Supplementary grants", "Tribal areas", "Anti-terror law", "Oil marketing companies"]);
 export const facts = (a) => {
   const t = [a.title, a.summary, ...(a.more || []).map((m) => m.text)].join(" ");
-  const hit = G.filter(([r]) => r.test(a.title)).concat(G.filter(([r]) => !r.test(a.title) && r.test(t)));
+  const g = G.filter(([, n]) => a.topic !== "world" || !HOME.has(n)), hit = g.filter(([r]) => r.test(a.title)).concat(g.filter(([r]) => !r.test(a.title) && r.test(t)));
   const out = [...new Set(hit)].slice(0, 4).map(([, name, fact]) => ({ name, fact }));
   const q = QUICK[a.topic], h = parseInt(String(a.id).slice(-4), 16) || 0;
-  for (let i = 0; out.length < 2 && i < q.length; i++) { const [name, fact] = q[(h + i) % q.length]; out.push({ name, fact }); }
+  for (let i = 0; out.length < 3 && i < q.length; i++) { const [name, fact] = q[(h + i) % q.length]; out.push({ name, fact }); }
   return out;
 };
 
