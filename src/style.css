@@ -119,3 +119,4 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--form);outline-of
 .sheet-in{inset:4dvh 0 auto;border-radius:24px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition-duration:.01ms!important}}
+.sheet,.sheet-in{outline:none}

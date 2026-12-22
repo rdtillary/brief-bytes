@@ -129,7 +129,7 @@ function Card({ card, exam, pos, onSwipe, onOpen, fly }) {
         <h2>{keep(card.title)}</h2>
         <p className="sum">{card.summary}</p>
       </div>
-      <button className="strip" tabIndex={top ? 0 : -1} aria-label={`${exam.name} view: ${v.label}. Open details`}>
+      <button className="strip" onClick={(e) => { if (top && !el.current.dataset.drag && d.current !== "gone") { e.stopPropagation(); onOpen({ ...card, atExam: true }); } }} tabIndex={top ? 0 : -1} aria-label={`${exam.name} view: ${v.label}. Open details`}>
         <span className="strip-top"><b>{exam.name} view</b><Bubbles n={v.weight} /><span>{v.label}</span><Icon n="up" /></span>
         <span className="strip-ask">{v.ask}</span>
       </button>
@@ -138,6 +138,8 @@ function Card({ card, exam, pos, onSwipe, onOpen, fly }) {
 }
 
 function Detail({ card, exam, dates, onClose, children }) {
+  const sec = useRef(null);
+  useEffect(() => { if (card.atExam) sec.current.parentNode.scrollTop = sec.current.offsetTop; }, []);
   return (
     <Sheet onClose={onClose} label={card.title}>
       <Photo card={card} eager />
@@ -146,7 +148,7 @@ function Detail({ card, exam, dates, onClose, children }) {
         <h2>{keep(card.title)}</h2><p className="sum">{card.summary}</p>
         <a className="link" href={card.url} target="_blank" rel="noopener noreferrer">Read the full story at {card.source}<Icon n="out" /></a>
       </div>
-      <section className="exam-sec"><h3>{exam.name} view</h3><ExamPanel card={card} exam={exam} dates={dates} /></section>
+      <section className="exam-sec" ref={sec}><h3>{exam.name} view</h3><ExamPanel card={card} exam={exam} dates={dates} /></section>
       {children}
     </Sheet>
   );
