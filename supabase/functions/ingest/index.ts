@@ -29,13 +29,13 @@ function image(x: string): string | null {
   const u = c.map((v) => decode(v).trim()).find((v) => /^https:\/\//.test(v) && !/\.(mp4|mp3|m3u8)/i.test(v));
   return u || null;
 }
-// Whole sentences up to ~60 words
+// Whole sentences up to ~110 words
 function shorten(s: string) {
   s = s.replace(/\s*(The post .* appeared first on .*|Read more.*|\[…\]|\[\.\.\.\])$/i, "").trim();
-  if (s.split(" ").length <= 60) return /[.!?…”"]$/.test(s) ? s : s + ".";
+  if (s.split(" ").length <= 110) return /[.!?…”"]$/.test(s) ? s : s + ".";
   let out = "";
-  for (const p of s.match(/[^.!?]+(?:[.!?]+(?=\s|$)|[.!?](?=\S)[^.!?]*)+|.+$/g) || [s]) { if ((out + p).split(" ").length > 60) break; out += p; }
-  return out.trim() || s.split(" ").slice(0, 55).join(" ") + "…";
+  for (const p of s.match(/[^.!?]+(?:[.!?]+(?=\s|$)|[.!?](?=\S)[^.!?]*)+|.+$/g) || [s]) { if ((out + p).split(" ").length > 110) break; out += p; }
+  return out.trim() || s.split(" ").slice(0, 100).join(" ") + "…";
 }
 function classify(title: string, summary: string, def: string | null) {
   let best = "", top = 0;
@@ -49,14 +49,14 @@ function classify(title: string, summary: string, def: string | null) {
 }
 const STOP = new Set("the a an of in to for and on at with by from as is are be its it after over amid says will new india indian india's".split(" "));
 const words = (t: string) => new Set(t.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)));
-const same = (a: Set<string>, b: Set<string>) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n >= 3 && n / Math.min(a.size, b.size) >= 0.45; };
+const same = (a: Set<string>, b: Set<string>) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n >= 3 ? n / Math.min(a.size, b.size) : 0; };
 
 Deno.serve(async (req) => {
   const ok = await (await db("rpc/ingest_allowed", { method: "POST", body: JSON.stringify({ p_secret: req.headers.get("x-ingest-secret") || "" }) })).json();
   if (ok !== true) return new Response("Forbidden", { status: 403 });
   const feeds = await (await db("feeds?active=eq.true&select=*")).json();
   const since = new Date(Date.now() - 4 * 864e5).toISOString();
-  const seen = (await (await db(`articles?select=url,title&published_at=gt.${since}&limit=1000&order=published_at.desc`)).json()).map((a: any) => ({ url: a.url, w: words(a.title) }));
+  const seen = (await (await db(`articles?select=id,url,title,summary,more&published_at=gt.${since}&limit=1000&order=published_at.desc`)).json()).map((a: any) => ({ ...a, w: words(a.title) }));
 
   const batches = await Promise.all(feeds.map(async (f: any) => {
     let status = "", rows: any[] = [];
@@ -78,12 +78,22 @@ Deno.serve(async (req) => {
     return { feed: f.name, status, rows };
   }));
 
-  const fresh: any[] = [];
+  const fresh: any[] = [], grown = new Set<any>();
   for (const a of batches.flatMap((b) => b.rows).sort((a, b) => +!!b.image - +!!a.image || b.score - a.score)) {
     const w = words(a.title);
-    if (seen.some((s: any) => s.url === a.url || same(s.w, w))) continue;
-    seen.push({ url: a.url, w }); fresh.push(a);
+    if (seen.some((s: any) => s.url === a.url || s.more.some((m: any) => m.url === a.url))) continue;
+    const twin = seen.map((s: any) => ({ s, n: same(s.w, w) })).sort((x: any, y: any) => y.n - x.n)[0];
+    if (twin?.n >= 0.45) {
+      // Same story from another report: keep what it adds, if we are sure it is the same and it says something new.
+      const t = twin.s, had = words([t.summary, ...t.more.map((m: any) => m.text)].join(" ")), add = words(a.summary);
+      const fresh_ = [...add].filter((v) => !had.has(v)).length / add.size;
+      if (twin.n >= 0.6 && t.more.length < 2 && fresh_ > 0.45) { t.more.push({ source: a.source, url: a.url, text: a.summary }); if (t.id) grown.add(t); }
+      continue;
+    }
+    a.more = []; fresh.push(a); seen.push(Object.assign(a, { w }));
   }
+  for (const a of fresh) delete a.w;
+  for (const t of grown) await db(`articles?id=eq.${t.id}`, { method: "PATCH", body: JSON.stringify({ more: t.more }) });
   let error = null;
   if (fresh.length) {
     const r = await db("articles?on_conflict=url", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(fresh) });
