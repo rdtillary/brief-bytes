@@ -7,6 +7,6 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
   const keep = (r) => { if (r.ok) { const copy = r.clone(); caches.open(C).then((c) => c.put(e.request.mode === "navigate" ? "/" : e.request, copy)); } return r; };
   if (e.request.mode === "navigate") e.respondWith(fetch(e.request).then(keep).catch(() => caches.match("/")));
-  else if (u.pathname.startsWith("/assets/")) e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then(keep)));
-  else e.respondWith(fetch(e.request).then(keep).catch(() => caches.match(e.request)));
+  else if (u.pathname.startsWith("/assets/")) e.respondWith(caches.match(e.request, { ignoreVary: true }).then((r) => r || fetch(e.request).then(keep)));
+  else e.respondWith(fetch(e.request).then(keep).catch(() => caches.match(e.request, { ignoreVary: true })));
 });
